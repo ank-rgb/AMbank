@@ -17,6 +17,12 @@ const userSchema = new mongoose.Schema({
         type:String,
         required:[true,"Name is required"],
     },
+    systemUser:{// one who use the access of database can manually change the use type to system user by doing the defalut value true in mongodb atlas
+        type:Boolean,
+        default:false,
+        immutable:true, // systemUser field is immutable to prevent changing the user type after it is created, it is used to differentiate between system users and regular users, system users are created by the system for internal use and they cannot be deleted or updated by regular users, they have special permissions and they are used for tasks such as sending email notifications, processing transactions, etc.
+        select:false // exclude systemUser field from query results by default to prevent exposing the user type to regular users, it can be included in query results by explicitly selecting it when needed for internal use
+     },
     password:{
         type:String,   
         required:[true,"Password is required"],
