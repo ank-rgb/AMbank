@@ -386,6 +386,8 @@ async function createTransactionController(req, res) {
             transaction: newTransaction[0]._id
         }], { session: session });
 
+        await new Promise(resolve => setTimeout(resolve, 10000));
+
         // STEP 7: create credit ledger entry
         const creditEntry = await ledgerModel.create([{
             account: toAccount,
@@ -395,8 +397,16 @@ async function createTransactionController(req, res) {
         }], { session: session });
 
         // STEP 8: update transaction status to completed
-        newTransaction[0].status = "completed";
-        await newTransaction[0].save({ session: session });
+
+
+
+    await transactionModel.findByIdAndUpdate(
+         newTransaction[0]._id,
+       { status: "completed" },
+       { session }
+    );
+        // newTransaction[0].status = "completed";
+        // await newTransaction[0].save({ session: session });
 
         // STEP 9: commit mongodb session
         await session.commitTransaction();

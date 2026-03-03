@@ -46,6 +46,7 @@
 
 const userModel = require("../models/user.model");
 const jwt = require("jsonwebtoken");
+const tokenBlacklistModel = require("../models/Tokenblacklist.model");
 const {sendRegistrationEmail} = require("../services/email.service");
 
 const UserRegisterController = async (req, res) => {
@@ -108,6 +109,70 @@ async function UserLoginController(req, res) {
         console.error(error);
         res.status(500).json({ success: false, message: "Server error" });
     }
+};
+
+async function userlogoutController(req, res) {
+    try {
+        const authHeader = req.headers.authorization;
+
+        if (!authHeader || !authHeader.startsWith("Bearer ")) {
+            return res.status(400).json({
+                success: false,
+                message: "Authorization token missing",
+                status: "failed"
+            });
+        }
+
+        const token = authHeader.split(" ")[1];
+
+        // Check if already blacklisted
+        const alreadyBlacklisted = await tokenBlacklistModel.findOne({ token });
+
+        if (alreadyBlacklisted) {
+            return res.status(200).json({
+                success: true,
+                message: "Token already blacklisted",
+                status: "success"
+            });
+        }
+
+        // Verify token (optional but recommended)
+        let decoded;
+        try {
+            decoded = jwt.verify(token, process.env.JWT_SECRET);
+        } catch (err) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid token",
+                status: "failed"
+            });
+        }
+
+        // Save token in blacklist (TTL auto deletes after 24h)
+        await tokenBlacklistModel.create({
+            token,
+            user: decoded.id
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: "Logged out successfully",
+            status: "success"
+        });
+
+    } catch (error) {
+        console.error("Logout error:", error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: "Logout failed",
+            status: "failed"
+        });
+    }
 }
 
-module.exports = { UserRegisterController, UserLoginController };
+
+
+module.exports = { UserRegisterController, UserLoginController, userlogoutController };
+
+console.log("Exported:", { UserRegisterController, UserLoginController, userlogoutController } );
