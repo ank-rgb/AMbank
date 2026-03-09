@@ -22,7 +22,7 @@ const app = require("./src/app");
 
 const startServer = async () => {
   try {
-    console.log("ENV VALUE:", process.env.MONGO_URI); // debug
+   // console.log("ENV VALUE:", process.env.MONGO_URI); // debug
 
     await connecttoDB();
 

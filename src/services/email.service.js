@@ -47,4 +47,20 @@ async function sendRegistrationEmail(userEmail,name){
     await sendEmail(userEmail, subject, text, html);
 }
 
-module.exports = { sendRegistrationEmail };
+async function sendTransactionEmail(userEmail, name, amount, fromAccount, toAccount, status){
+    const subject = `Transaction ${status} in Backend Ledger`;
+    const text = `Hi ${name},\n\nYour transaction of amount ${amount} from account ${fromAccount} to account ${toAccount} has been ${status}.\n\nBest regards,\nThe Backend Ledger Team`;
+    const html = `<p>Hi ${name},</p><p>Your transaction of amount <b>${amount}</b> from account <b>${fromAccount}</b> to account <b>${toAccount}</b> has been <b>${status}</b>.</p><p>Best regards,<br>The Backend Ledger Team</p>`;
+    await sendEmail(userEmail, subject, text, html);
+}
+
+async function sendtransactionfailedEmail(userEmail, name, amount, fromAccount, toAccount){
+    const subject = `Transaction Failed in Backend Ledger`;
+    const text = `Hi ${name},\n\nYour transaction of amount ${amount} from account ${fromAccount} to account ${toAccount} has failed due to insufficient balance.\n\nBest regards,\nThe Backend Ledger Team`;
+    const html = `<p>Hi ${name},</p><p>Your transaction of amount <b>${amount}</b> from account <b>${fromAccount}</b> to account <b>${toAccount}</b> has failed due to insufficient balance.</p><p>Best regards,<br>The Backend Ledger Team</p>`;
+    await sendEmail(userEmail, subject, text, html);
+}
+
+module.exports = { sendRegistrationEmail, sendTransactionEmail, sendtransactionfailedEmail };
+
+console.log("Exported:",{ sendRegistrationEmail, sendTransactionEmail, sendtransactionfailedEmail } );
