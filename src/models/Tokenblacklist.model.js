@@ -15,10 +15,11 @@ const tokenBlacklistSchema = new mongoose.Schema({
     createdAt: {
         type: Date,
         default: Date.now,
-        expires: 60 * 60 * 24
+        expires: 60 * 60 * 24  // auto-delete after 24 hours
     }
 }, { versionKey: false });
 
-const tokenBlacklistModel  = mongoose.model("TokenBlacklist", tokenBlacklistSchema);
-module.exports = tokenBlacklistModel;
+const tokenBlacklistModel = mongoose.model("TokenBlacklist", tokenBlacklistSchema);
+
+module.exports = tokenBlacklistModel; // ✅ export last, no console.log after it
 console.log("exported:", tokenBlacklistModel);

@@ -44,7 +44,7 @@ userSchema.pre("save", async function(next){
 })
 // comapre the password entered by the user with the hashed password stored in the database
 userSchema.methods.comparePassword = async function(password){
-    console.log( this.password);
+    console.log(password, this.password);
     return await bcrypt.compare(password, this.password);
 }
 // Create the User model using the schema
